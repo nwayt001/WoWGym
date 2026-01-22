@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: WoWGymAddon
+## Notes: State extraction addon for WoWGym RL environment
+## Author: Nicholas
+## Version: 1.0.0
+## SavedVariables: WoWGymAddonDB
+
+WoWGymAddon.lua
