@@ -126,7 +126,7 @@ class LinuxWineMemoryReader:
         7: "Corpse",
     }
     
-    def __init__(self, process_name: str = "wow.exe"):
+    def __init__(self, process_name: str = "WoW.exe"):
         """
         Initialize memory reader.
         
@@ -289,8 +289,13 @@ class LinuxWineMemoryReader:
         return data.decode('utf-8', errors='ignore')
     
     def _abs(self, offset: int) -> int:
-        """Convert relative offset to absolute address"""
-        return self.wow_base + offset
+        """
+        Convert offset to absolute address.
+
+        Note: WotLK offsets are typically absolute Windows addresses
+        (assuming 0x400000 base), so we use them directly.
+        """
+        return offset
     
     def get_player_base(self) -> int:
         """Get player object base address"""

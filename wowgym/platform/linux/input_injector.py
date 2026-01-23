@@ -75,7 +75,7 @@ class LinuxInputInjector:
     ):
         """
         Initialize input injector.
-        
+
         Args:
             window_name: Window title to send input to (partial match)
             use_window_focus: Whether to use --window flag (requires focus)
@@ -84,10 +84,10 @@ class LinuxInputInjector:
         self.use_window_focus = use_window_focus
         self._window_id: Optional[str] = None
         self._held_keys: Set[str] = set()
-        
+
         # Check xdotool is available
         self._check_xdotool()
-        
+
         # Find window
         self._find_window()
     
@@ -113,9 +113,28 @@ class LinuxInputInjector:
                 text=True,
                 timeout=5,
             )
-            if result.stdout.strip():
-                self._window_id = result.stdout.strip().split('\n')[0]
-                return True
+            if not result.stdout.strip():
+                return False
+
+            # Filter to find window with exact name match
+            # (avoids matching terminal windows that contain the name in their path)
+            window_ids = result.stdout.strip().split('\n')
+
+            for wid in window_ids:
+                name_result = subprocess.run(
+                    ["xdotool", "getwindowname", wid],
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                )
+                window_name = name_result.stdout.strip()
+                if window_name == self.window_name:
+                    self._window_id = wid
+                    return True
+
+            print(f"No exact match for window: {self.window_name}")
+            print(f"Found {len(window_ids)} partial matches")
+            return False
         except Exception as e:
             print(f"Could not find window: {e}")
         return False
@@ -123,19 +142,19 @@ class LinuxInputInjector:
     def _xdotool(self, *args, use_window: bool = True):
         """
         Run xdotool command, optionally targeting WoW window.
-        
+
         Args:
             *args: Command arguments
             use_window: Whether to add --window flag
         """
         cmd = ["xdotool"]
         cmd.extend(args)
-        
+
         if use_window and self.use_window_focus and self._window_id:
             # For key commands, add --window
             if args[0] in ("key", "keydown", "keyup", "type"):
                 cmd.extend(["--window", self._window_id])
-        
+
         try:
             subprocess.run(cmd, capture_output=True, timeout=1)
         except subprocess.TimeoutExpired:
@@ -202,7 +221,7 @@ class LinuxInputInjector:
     def move_mouse_relative(self, dx: int, dy: int):
         """
         Move mouse relative to current position.
-        
+
         Args:
             dx: Horizontal movement (positive = right)
             dy: Vertical movement (positive = down)
@@ -212,7 +231,7 @@ class LinuxInputInjector:
     def move_mouse_absolute(self, x: int, y: int):
         """
         Move mouse to absolute position within window.
-        
+
         Args:
             x: X coordinate
             y: Y coordinate
@@ -229,7 +248,7 @@ class LinuxInputInjector:
     def click(self, button: int = MouseButton.LEFT):
         """
         Click a mouse button.
-        
+
         Args:
             button: Mouse button (1=left, 2=middle, 3=right)
         """
@@ -238,16 +257,16 @@ class LinuxInputInjector:
     def mouse_down(self, button: int = MouseButton.LEFT):
         """
         Press and hold a mouse button.
-        
+
         Args:
             button: Mouse button
         """
         self._xdotool("mousedown", str(button), use_window=False)
-    
+
     def mouse_up(self, button: int = MouseButton.LEFT):
         """
         Release a mouse button.
-        
+
         Args:
             button: Mouse button
         """
@@ -278,7 +297,7 @@ class LinuxInputInjector:
                 ["xdotool", "windowactivate", self._window_id],
                 capture_output=True,
             )
-    
+
     def send_key_combo(self, *keys: str):
         """
         Send a key combination (e.g., ctrl+shift+1).
@@ -472,8 +491,9 @@ def test_input_injector():
     # Test single key press
     print("Pressing 'w' briefly...")
     injector.press_key("w")
-    time.sleep(0.5)
+    time.sleep(1)
     
+
     # Test key hold
     print("Holding 'w' for 1 second...")
     injector.hold_key("w")
@@ -483,12 +503,22 @@ def test_input_injector():
     # Test mouse movement
     print("Testing camera movement...")
     injector.right_click_drag(100, 0)  # Pan right
-    time.sleep(0.3)
+    time.sleep(1)
     injector.right_click_drag(-100, 0)  # Pan left
     
+    time.sleep(1)
+    injector.right_click_drag(500, 0)  # Pan right
+    time.sleep(1)
+    injector.right_click_drag(-500, 0)  # Pan left
+
     # Test spell key
-    print("Pressing '1'...")
-    injector.press_key("1")
+    print("Pressing '3' briefly...")
+    injector.press_key("3")
+    time.sleep(1)
+    
+    print("Pressing '3' briefly...")
+    injector.press_key("3")
+    time.sleep(1)
     
     print("Input test complete!")
 

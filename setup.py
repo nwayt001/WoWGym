@@ -11,11 +11,11 @@ setup(
     name="wowgym",
     version="0.1.0",
     author="Nicholas",
-    author_email="your.email@example.com",
+    author_email="nick.waytowich@gmail.com",
     description="OpenAI Gym environment for World of Warcraft",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/yourusername/wowgym",
+    url="https://github.com/nwayt001/WoWGym",
     packages=find_packages(),
     classifiers=[
         "Development Status :: 3 - Alpha",

@@ -73,13 +73,32 @@ class LinuxScreenCapture:
                 text=True,
                 timeout=5,
             )
-            
+
             if not result.stdout.strip():
                 print(f"Window not found: {self.window_name}")
                 return None
-            
-            # Take the first matching window
-            self._window_id = result.stdout.strip().split('\n')[0]
+
+            # Filter to find window with exact name match
+            # (avoids matching terminal windows that contain the name in their path)
+            window_ids = result.stdout.strip().split('\n')
+            self._window_id = None
+
+            for wid in window_ids:
+                name_result = subprocess.run(
+                    ["xdotool", "getwindowname", wid],
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                )
+                window_name = name_result.stdout.strip()
+                if window_name == self.window_name:
+                    self._window_id = wid
+                    break
+
+            if self._window_id is None:
+                print(f"No exact match for window: {self.window_name}")
+                print(f"Found {len(window_ids)} partial matches")
+                return None
             
             # Get window geometry
             result = subprocess.run(
@@ -251,7 +270,7 @@ def test_screen_capture():
     print("Testing screen capture...")
     
     try:
-        capture = LinuxScreenCapture(window_name="World of Warcraft")
+        capture = LinuxScreenCapture(window_name="World of Warcraft", target_size=(1080, 1920))
         print(f"Window geometry: {capture._window_geometry}")
         
         frame = capture.grab()
@@ -264,8 +283,12 @@ def test_screen_capture():
         
         # Save test image
         if CV2_AVAILABLE:
-            cv2.imwrite("/tmp/wow_capture_test.png", frame[:, :, ::-1])  # RGB to BGR
-            print("Saved test capture to /tmp/wow_capture_test.png")
+            import os
+            screenshot_dir = os.path.join(os.path.dirname(__file__), "..", "..", "..", "screenshots")
+            os.makedirs(screenshot_dir, exist_ok=True)
+            screenshot_path = os.path.join(screenshot_dir, "wow_capture_test.png")
+            cv2.imwrite(screenshot_path, frame[:, :, ::-1])  # RGB to BGR
+            print(f"Saved test capture to {screenshot_path}")
         
         return True
         

@@ -1,0 +1,13 @@
+stable_baselines3
+gymnasium
+numpy
+wandb
+opencv-python
+mss
+pytest
+pytest-cov
+black
+isort
+mypy
+tensorboard
+evdev

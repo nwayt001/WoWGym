@@ -32,7 +32,7 @@ def test_screen_capture():
         print("Initializing screen capture...")
         capture = LinuxScreenCapture(
             window_name="World of Warcraft",
-            target_size=(224, 224)
+            target_size=(600, 800)
         )
         
         if capture._window_geometry:
@@ -54,8 +54,12 @@ def test_screen_capture():
         # Save test image
         try:
             import cv2
-            cv2.imwrite("/tmp/wowgym_test_capture.png", frame[:, :, ::-1])
-            print(f"  Saved to: /tmp/wowgym_test_capture.png")
+            import os
+            screenshot_dir = os.path.join(os.path.dirname(__file__), "..", "screenshots")
+            os.makedirs(screenshot_dir, exist_ok=True)
+            screenshot_path = os.path.join(screenshot_dir, "wow_capture_test2.png")
+            cv2.imwrite(screenshot_path, frame[:, :, ::-1])  # RGB to BGR
+            print(f"Saved test capture to {screenshot_path}")
         except:
             pass
         
